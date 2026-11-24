@@ -1,160 +1,168 @@
 # Mille.Ecommerce
 
-An e-commerce system built as a solo learning project, consisting of a **.NET 10 Web API backend** (Clean Architecture) and a **Vue 3 + TypeScript admin dashboard** frontend.
+A full-stack e-commerce system built as a solo learning project: a **.NET 10 Web API** (Clean Architecture) and a **Vue 3 + TypeScript** frontend with both a customer storefront and an admin dashboard.
 
-> Status: actively in development. Backend core modules (auth, catalog, cart, orders, COD payment) are done; frontend admin dashboard is in progress; customer-facing storefront, product reviews, coupons, and additional payment gateways are planned next.
+> **Status:** actively in development. The backend covers auth, catalog, cart, orders, COD payment, reviews, coupons, and Docker support. The frontend already has the admin dashboard and a working storefront (browse, cart, checkout, orders, profile); online payment gateways and polish are still planned.
 
----
+## Table of Contents
+
+- [Overview](#overview)
+- [Project Structure](#project-structure)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Features](#features)
+- [Quick Start](#quick-start)
+- [Default Admin Account](#default-admin-account)
+- [Roadmap](#roadmap)
+- [Author](#author)
 
 ## Overview
 
-Mille.Ecommerce is a personal project built to practice designing and implementing a realistic e-commerce backend using enterprise-grade patterns and tools, paired with an admin dashboard to manage the store.
+Mille.Ecommerce is a personal project for practicing how to design and build a realistic e-commerce system: an enterprise-style backend with rich domain rules, and a frontend that consumes it for both shoppers and store admins.
 
-- **Backend:** `src/backend/Mille` — ASP.NET Core Web API, Clean Architecture, EF Core, JWT auth, FluentValidation, Serilog, Cloudinary, Scalar.
-- **Frontend:** `src/frontend/mille-ecommerce` — Vue 3, TypeScript, Vite, Pinia, Vue Router, Tailwind CSS, shadcn-vue (reka-ui).
+| Part | Location | Details |
+| --- | --- | --- |
+| Backend API | [`src/backend/Mille`](src/backend/Mille) | [Backend README](src/backend/README.md) |
+| Frontend (storefront + admin) | [`src/frontend/mille-ecommerce`](src/frontend/mille-ecommerce) | [Frontend README](src/frontend/README.md) |
+
+This page gives the big picture. Configuration, API reference, and implementation details live in each part's own README.
+
+## Project Structure
+
+```
+mille-ecommerce/
+├── README.md                     # this file
+└── src/
+    ├── backend/
+    │   ├── README.md             # backend documentation
+    │   └── Mille/                # ASP.NET Core solution (Clean Architecture) + Dockerfile
+    └── frontend/
+        ├── README.md             # frontend documentation
+        └── mille-ecommerce/      # Vue 3 + TypeScript app
+```
 
 ## Tech Stack
 
-### Backend
+**Backend**
 
-| Concern              | Technology                                                                   |
-| -------------------- | ---------------------------------------------------------------------------- |
-| Language / Framework | C#, ASP.NET Core (.NET 10)                                                   |
-| ORM                  | Entity Framework Core 10 (SQL Server)                                        |
-| Architecture         | Clean Architecture (Domain / Application / Infrastructure / Api), no MediatR |
-| Authentication       | JWT (access token + refresh token), BCrypt password hashing                  |
-| Validation           | FluentValidation                                                             |
-| File storage         | Cloudinary (product images, avatars)                                         |
-| API docs / testing   | Scalar                                                                       |
-| DI helper            | Scrutor                                                                      |
+| Concern | Technology |
+| --- | --- |
+| Language / Framework | C#, ASP.NET Core (.NET 10) |
+| ORM / Database | Entity Framework Core 10, SQL Server |
+| Architecture | Clean Architecture (Domain / Application / Infrastructure / Api), no MediatR |
+| Authentication | JWT (access + refresh token), BCrypt password hashing |
+| Validation | FluentValidation |
+| Logging | Serilog |
+| File storage | Cloudinary (product images, avatars) |
+| API docs | OpenAPI + Scalar |
+| DI helper | Scrutor |
+| Containerization | Docker (multi-stage build) |
 
-### Frontend
+**Frontend**
 
-| Concern            | Technology                          |
-| ------------------ | ----------------------------------- |
-| Framework          | Vue 3 + TypeScript (Vite)           |
-| State management   | Pinia                               |
-| Routing            | Vue Router (with auth guards)       |
-| UI                 | shadcn-vue (reka-ui) + Tailwind CSS |
-| Forms & validation | TanStack Form + Zod                 |
-| HTTP client        | Axios                               |
+| Concern | Technology |
+| --- | --- |
+| Framework | Vue 3 (Composition API) + TypeScript, built with Vite |
+| State management | Pinia |
+| Routing | Vue Router |
+| UI | shadcn-vue (reka-ui) + Tailwind CSS 4 |
+| Forms & validation | TanStack Form + Zod |
+| HTTP client | Axios (JWT injection + automatic token refresh) |
 
 ## Architecture
 
-The backend follows **Clean Architecture**, split into four projects:
+The backend is split into four projects following **Clean Architecture**:
 
 ```
 Mille.Domain          → Entities, enums, business rules (no dependencies)
-Mille.Application     → Feature-based use cases (Auth, Users, Categories,
-                         Products, Carts, Orders), DTOs, validators,
-                         interfaces — organized by feature, without MediatR
-Mille.Infrastructure  → EF Core, repositories, JWT/BCrypt services,
-                         Cloudinary integration
-Mille.Api             → Controllers, middleware, dependency injection,
-                         request/response handling
+Mille.Application     → Feature-based use cases (Auth, Users, Categories, Products,
+                        Carts, Orders, Reviews, Coupons), DTOs, validators, interfaces
+Mille.Infrastructure  → EF Core, repositories, Unit of Work, JWT/BCrypt, Cloudinary
+Mille.Api             → Controllers, exception handling, DI, request/response handling
 ```
 
-Business rules live inside domain entities rather than in services — e.g. an `Order` only allows status transitions in a valid sequence (`Pending → Confirmed → Shipping → Completed`, or `Cancelled`), and every transition is recorded in an order status history.
+Business rules live inside the domain entities rather than in services. For example, an `Order` only allows valid status transitions (`Pending → Confirmed → Shipping → Completed`, or `Cancelled`), records every transition in a status history, and cancelling an order restocks the items, releases the coupon, and updates the payment.
 
-The frontend is organized by feature module (`auth`, `categories`, `products`, `orders`, `users`), each with its own `views`, `components`, `services`, `composables`, and `types`.
+The frontend is organized by feature module (`auth`, `categories`, `products`, `carts`, `orders`, `reviews`, `coupons`, `users`), each with its own `views`, `components`, `services`, `composables`, and `types`, and uses three layouts: auth, storefront, and admin.
 
 ## Features
 
-Status: ✅ Done · 🚧 In Progress · ⬜ Planned
+**Customer**
 
-### Authentication & User
+- Register, log in, log out, change password (JWT access + refresh token)
+- Browse and search products, view product details with variants, images, and reviews
+- Cart: add, update quantity, remove items
+- Checkout with shipping details, payment method, and coupon code
+- View and cancel own orders; review products from completed orders
+- Profile: update info, manage shipping addresses, upload avatar
 
-| Feature                                           | Status |
-| ------------------------------------------------- | ------ |
-| Register / Login (JWT access + refresh token)     | ✅     |
-| Refresh token / Logout                            | ✅     |
-| Change password                                   | ✅     |
-| Get / update profile                              | ✅     |
-| Manage shipping addresses (add / update / delete) | ✅     |
-| Upload avatar (Cloudinary)                        | ✅     |
+**Admin**
 
-### Catalog
+- Manage categories, products (variants and multiple images), and coupons
+- View all orders, update order status with history, confirm COD payments
 
-| Feature                                               | Status |
-| ----------------------------------------------------- | ------ |
-| Category CRUD (with soft delete / restore)            | ✅     |
-| Product CRUD                                          | ✅     |
-| Product variants (SKU, size, color, price, stock)     | ✅     |
-| Product images (multiple images, thumbnail selection) | ✅     |
+**Payment**
 
-### Cart & Orders
+- Cash on Delivery (COD) is fully implemented
+- VNPay and Stripe: payment methods exist in the model and checkout UI, gateway integration is planned
 
-| Feature                                         | Status |
-| ----------------------------------------------- | ------ |
-| View / add / update / remove cart items         | ✅     |
-| Create order from cart                          | ✅     |
-| Get order(s) by id / by user                    | ✅     |
-| Cancel order                                    | ✅     |
-| Update order status with status history (Admin) | ✅     |
+## Quick Start
 
-### Payment
+**Prerequisites:** .NET SDK 10, Node.js (`^22.18.0` or `>=24.12.0`), SQL Server, a Cloudinary account, and the EF Core CLI (`dotnet tool install --global dotnet-ef`).
 
-| Feature                             | Status |
-| ----------------------------------- | ------ |
-| Cash on Delivery (COD) flow         | ✅     |
-| Confirm payment on delivery (Admin) | ✅     |
-| VNPay integration                   | ⬜     |
-| Stripe integration                  | ⬜     |
-
-### Planned
-
-| Feature                                         | Status |
-| ----------------------------------------------- | ------ |
-| Product reviews & ratings                       | ⬜     |
-| Coupons / discount codes                        | ⬜     |
-| Customer-facing storefront (cart & checkout UI) | 🚧     |
-| Redis caching                                   | ⬜     |
-| Docker containerization                         | ⬜     |
-
-## Getting Started
-
-### Backend
+**1. Backend**
 
 ```bash
 cd src/backend/Mille
-
-# Configure Mille.Api/appsettings.json (or user-secrets) with:
-# - ConnectionStrings:DefaultConnection   (SQL Server)
-# - JwtSettings:SecretKey / Issuer / Audience
-# - CloudinarySettings (CloudName, ApiKey, ApiSecret)
+# Create Mille.Api/appsettings.Development.json from appsettings.template.json
+# (connection string, JWT settings, Cloudinary credentials)
 
 dotnet ef database update --project Mille.Infrastructure --startup-project Mille.Api
 dotnet run --project Mille.Api
 ```
 
-API reference is available via Scalar at `/scalar` when running in Development.
+The API runs at `https://localhost:7196` (or `http://localhost:5279`). In the Development environment, the API reference is available through Scalar at `/scalar`.
 
-### Frontend
+**2. Frontend**
 
 ```bash
 cd src/frontend/mille-ecommerce
 npm install
+# Create a .env file:  VITE_BASE_API_URL=https://localhost:7196/api
 npm run dev
 ```
 
+The app runs at `http://localhost:5173`, which is the origin the backend's CORS policy allows.
+
+See the [Backend README](src/backend/README.md) and [Frontend README](src/frontend/README.md) for full details.
+
+## Default Admin Account
+
+The initial migration seeds one admin account:
+
+| Field | Value |
+| --- | --- |
+| Email | `admin@mille.com` |
+| Password | `Admin@123` |
+| Role | `Admin` |
+
+> For local development and demos only. Change the password (or deactivate the account) before deploying anywhere public.
+
 ## Roadmap
 
-```
-1. Auth + User/Address                    ✅ Done
-2. Category + Product + Variant + Image   ✅ Done
-3. Cart                                   ✅ Done
-4. Order                                  ✅ Done
-5. Payment (COD)                          ✅ Done
-6. Admin dashboard (frontend)             🚧 In Progress
-7. Customer-facing storefront             ⬜ Planned
-8. Product reviews                        ⬜ Planned
-9. Coupons                                ⬜ Planned
-10. VNPay / Stripe integration            ⬜ Planned
-11. Redis caching                         ⬜ Planned
-12. Docker containerization                ⬜ Planned
-```
+- [x] Auth, user profile, address, and avatar
+- [x] Category, product, variant, and image management
+- [x] Cart and order with status history
+- [x] Payment (COD)
+- [x] Product reviews and coupons
+- [x] Docker support for the API
+- [x] Admin dashboard and customer storefront (core flows)
+- [ ] VNPay / Stripe integration
+- [ ] Role-based route guards for admin pages in the frontend
+- [ ] Unit tests and CI (GitHub Actions)
+- [ ] docker-compose for the whole stack
+- [ ] Redis caching
 
 ## Author
 
-**Tran Minh Thanh | Niyaa1786**
-[GitHub](https://github.com/Niyaa1786) · [LinkedIn](https://www.linkedin.com/in/tr%E1%BA%A7n-minh-th%C3%A0nh-b56a40385/)
+**Trần Minh Thành**: [GitHub](https://github.com/Niyaa1786) · [LinkedIn](https://www.linkedin.com/in/tr%E1%BA%A7n-minh-th%C3%A0nh-b56a40385/)
