@@ -17,6 +17,9 @@ namespace Mille.Domain.Entities
 
         public Order Order { get; private set; }
 
+        public bool IsCashOnDelivery => Method == PaymentMethod.COD;
+        public bool CanBeCompleted => Status == PaymentStatus.Pending;
+
         private Payment() { }
 
         public Payment(Guid orderId, PaymentMethod paymentMethod, decimal amount)
@@ -33,7 +36,8 @@ namespace Mille.Domain.Entities
 
         public void Complete(string? transactionId = null, string? gatewayResponse = null)
         {
-            EnsureStatus(PaymentStatus.Pending, "Only pending payments can be completed.");
+            if (!CanBeCompleted)
+                throw new DomainException("Only pending payments can be completed.");
 
             Status = PaymentStatus.Success;
             TransactionId = transactionId;
@@ -54,6 +58,20 @@ namespace Mille.Domain.Entities
             EnsureStatus(PaymentStatus.Success, "Only successful payments can be refunded.");
 
             Status = PaymentStatus.Refunded;
+        }
+
+        public void HandleOrderCancelled()
+        {
+            if (Status == PaymentStatus.Pending)
+                Fail("Order cancelled.");
+            else if (Status == PaymentStatus.Success)
+                Refund();
+        }
+
+        public void HandleOrderCompleted()
+        {
+            if (IsCashOnDelivery && CanBeCompleted)
+                Complete();
         }
 
         private void EnsureStatus(PaymentStatus expected, string message)

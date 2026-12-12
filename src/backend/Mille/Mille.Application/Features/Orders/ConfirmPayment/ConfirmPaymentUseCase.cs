@@ -9,10 +9,10 @@ namespace Mille.Application.Features.Orders.ConfirmPayment
         public async Task<ConfirmPaymentResponse> ExecuteAsync(ConfirmPaymentRequest request, CancellationToken ct = default)
         {
             var payment = await unitOfWork.Payments.GetByOrderIdAsync(request.OrderId, ct);
-            if(payment == null )
+            if (payment == null)
                 throw new NotFoundException("Payment not found.");
 
-            if(payment.Method != PaymentMethod.COD)
+            if (!payment.IsCashOnDelivery)
                 throw new AppValidationException(nameof(payment.Method), "This endpoint only supports COD payments.");
 
             payment.Complete();

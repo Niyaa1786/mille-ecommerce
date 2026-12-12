@@ -33,14 +33,7 @@ namespace Mille.Application.Features.Orders.CancelOrder
                     unitOfWork.Coupons.RemoveUsage(usage);
             }
 
-            var payment = order.Payment;
-            if (payment != null)
-            {
-                if (payment.Status == PaymentStatus.Pending)
-                    payment.Fail("Order cancelled.");
-                else if (payment.Status == PaymentStatus.Success)
-                    payment.Refund();
-            }
+            order.Payment?.HandleOrderCancelled();
 
             await unitOfWork.SaveChangesAsync(ct);
 

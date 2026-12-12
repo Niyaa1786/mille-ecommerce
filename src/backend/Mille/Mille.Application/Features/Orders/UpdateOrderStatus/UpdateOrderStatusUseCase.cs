@@ -47,21 +47,12 @@ namespace Mille.Application.Features.Orders.UpdateOrderStatus
                         unitOfWork.Coupons.RemoveUsage(usage);
                 }
 
-                var payment = order.Payment;
-                if (payment != null)
-                {
-                    if (payment.Status == PaymentStatus.Pending)
-                        payment.Fail("Order cancelled.");
-                    else if (payment.Status == PaymentStatus.Success)
-                        payment.Refund();
-                }
+                order.Payment?.HandleOrderCancelled();
             }
 
             if (request.NewStatus == OrderStatus.Completed)
             {
-                var payment = order.Payment;
-                if (payment != null && payment.Method == PaymentMethod.COD && payment.Status == PaymentStatus.Pending)
-                    payment.Complete();
+                order.Payment?.HandleOrderCompleted();
             }
 
             await unitOfWork.SaveChangesAsync(ct);
