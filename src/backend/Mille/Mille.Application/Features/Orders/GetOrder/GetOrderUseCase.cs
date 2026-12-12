@@ -8,7 +8,7 @@ namespace Mille.Application.Features.Orders.GetOrder
         public async Task<GetOrderResponse> ExecuteAsync(GetOrderRequest request, CancellationToken ct = default)
         {
             var order = await unitOfWork.Orders.GetByIdWithDetailsAsync(request.OrderId, ct);
-            if (order == null)
+            if (order == null || (!request.IsAdmin && !order.IsOwnedBy(request.UserId)))
                 throw new NotFoundException("Order not found.");
 
             return new GetOrderResponse

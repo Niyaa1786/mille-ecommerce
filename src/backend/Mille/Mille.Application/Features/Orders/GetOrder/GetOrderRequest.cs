@@ -6,6 +6,8 @@ namespace Mille.Application.Features.Orders.GetOrder
     {
         [JsonIgnore]
         public Guid UserId { get; set; }
+        [JsonIgnore]
+        public bool IsAdmin { get; set; }
         public Guid OrderId { get; set; }
     }
 }

@@ -66,7 +66,12 @@ namespace Mille.Api.Controllers
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetOrder(Guid id, CancellationToken ct)
         {
-            var request = new GetOrderRequest { OrderId = id, UserId = GetUserId() };
+            var request = new GetOrderRequest
+            {
+                OrderId = id,
+                UserId = GetUserId(),
+                IsAdmin = User.IsInRole(nameof(UserRole.Admin))
+            };
             var result = await _getOrderUseCase.ExecuteAsync(request, ct);
 
             return Ok(ApiResponse<GetOrderResponse>.Success(result));
@@ -81,7 +86,6 @@ namespace Mille.Api.Controllers
             return Ok(ApiResponse<CancelOrderResponse>.Success(result, result.Message));
         }
 
-        
         [HttpGet]
         [Authorize(Roles = nameof(UserRole.Admin))]
         public async Task<IActionResult> GetAllOrders([FromQuery] GetOrdersRequest request, CancellationToken ct)
