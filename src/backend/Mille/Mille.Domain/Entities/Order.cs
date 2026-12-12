@@ -29,6 +29,16 @@ namespace Mille.Domain.Entities
         private readonly List<OrderStatusHistory> _statusHistories = new();
         public IReadOnlyCollection<OrderStatusHistory> StatusHistories => _statusHistories.AsReadOnly();
 
+        public bool IsOwnedBy(Guid userId) => UserId == userId;
+        public bool IsCompleted => Status == OrderStatus.Completed;
+        public bool CanBeConfirmed => Status == OrderStatus.Pending;
+        public bool CanBeShipped => Status == OrderStatus.Confirmed;
+        public bool CanBeCompleted => Status == OrderStatus.Shipping;
+        public bool CanBeCancelled => Status == OrderStatus.Pending
+                                   || Status == OrderStatus.Confirmed
+                                   || Status == OrderStatus.Shipping;
+        public bool CanBeCancelledByCustomer => Status == OrderStatus.Pending;
+
         private Order() { }
 
         public Order(Guid userId, string receiverName, string receiverPhone, string shippingAddress, decimal totalAmount, decimal discountAmount = 0)
@@ -89,21 +99,24 @@ namespace Mille.Domain.Entities
 
         public void Confirm(string? note = null)
         {
-            EnsureStatus(OrderStatus.Pending, "Only pending orders can be confirmed.");
+            if (!CanBeConfirmed)
+                throw new DomainException("Only pending orders can be confirmed.");
 
             ChangeStatus(OrderStatus.Confirmed, note ?? "Order has been confirmed.");
         }
 
         public void Ship(string? note = null)
         {
-            EnsureStatus(OrderStatus.Confirmed, "Only confirmed orders can be shipped.");
+            if (!CanBeShipped)
+                throw new DomainException("Only confirmed orders can be shipped.");
 
             ChangeStatus(OrderStatus.Shipping, note ?? "Order is being shipped.");
         }
 
         public void Complete(string? note = null)
         {
-            EnsureStatus(OrderStatus.Shipping, "Only shipping orders can be completed.");
+            if (!CanBeCompleted)
+                throw new DomainException("Only shipping orders can be completed.");
 
             ChangeStatus(OrderStatus.Completed, note ?? "Order delivered successfully.");
         }
@@ -113,7 +126,7 @@ namespace Mille.Domain.Entities
             if (string.IsNullOrWhiteSpace(reason))
                 throw new DomainException("Cancellation reason is required.");
 
-            if (Status == OrderStatus.Completed || Status == OrderStatus.Cancelled)
+            if (!CanBeCancelled)
                 throw new DomainException("Cannot cancel an order that is already completed or cancelled.");
 
             ChangeStatus(OrderStatus.Cancelled, $"Order cancelled. Reason: {reason}");

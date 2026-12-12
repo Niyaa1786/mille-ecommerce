@@ -9,10 +9,10 @@ namespace Mille.Application.Features.Orders.CancelOrder
         public async Task<CancelOrderResponse> ExecuteAsync(CancelOrderRequest request, CancellationToken ct = default)
         {
             var order = await unitOfWork.Orders.GetByIdWithDetailsAsync(request.OrderId, ct);
-            if (order == null || order.UserId != request.UserId)
+            if (order == null || !order.IsOwnedBy(request.UserId))
                 throw new NotFoundException("Order not found.");
 
-            if (order.Status != OrderStatus.Pending)
+            if (!order.CanBeCancelledByCustomer)
                 throw new AppValidationException(nameof(request.OrderId), "Only pending orders can be cancelled.");
 
             order.Cancel("Cancelled by user");
