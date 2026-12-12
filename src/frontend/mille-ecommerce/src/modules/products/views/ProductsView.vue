@@ -55,7 +55,7 @@
       <div class="flex items-center justify-between py-6">
         <p class="text-sm text-muted-foreground">
           <span class="font-medium text-foreground">{{ pagination.totalCount }}</span>
-          sản phẩm
+          <span class="ml-1">products found</span>
         </p>
       </div>
 
@@ -80,7 +80,7 @@
         <PackageSearch class="h-10 w-10 text-muted-foreground" />
         <p class="font-medium">No matching products found</p>
         <p class="text-sm text-muted-foreground">Try a different keyword or category</p>
-        <Button variant="outline" class="mt-2 rounded-none" @click="resetFilters"> Xóa bộ lọc </Button>
+        <Button variant="outline" class="mt-2 rounded-none" @click="resetFilters"> Remove filters </Button>
       </div>
 
       <!-- Data -->
