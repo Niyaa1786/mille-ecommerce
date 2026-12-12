@@ -22,6 +22,8 @@ namespace Mille.Domain.Entities
         private readonly List<Address> _addresses = new();
         public IReadOnlyCollection<Address> Addresses => _addresses.AsReadOnly();
 
+        public bool IsRefreshTokenExpired(DateTime utcNow) => RefreshTokenExpiryTime < utcNow;
+
         private User() { }
 
         public User(string fullName, string email, string passwordHash, UserRole role = UserRole.Customer)

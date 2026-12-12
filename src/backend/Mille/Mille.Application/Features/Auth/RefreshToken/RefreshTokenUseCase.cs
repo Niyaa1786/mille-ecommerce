@@ -25,7 +25,7 @@ namespace Mille.Application.Features.Auth.RefreshToken
             if (user is null)
                 throw new AppValidationException(nameof(request.RefreshToken), "Invalid refresh token.");
 
-            if (user.RefreshTokenExpiryTime < DateTime.UtcNow)
+            if (user.IsRefreshTokenExpired(DateTime.UtcNow))
                 throw new AppValidationException(nameof(request.RefreshToken), "Refresh token expired.");
 
             var tokenResult = _tokenGenerator.GenerateToken(user);
