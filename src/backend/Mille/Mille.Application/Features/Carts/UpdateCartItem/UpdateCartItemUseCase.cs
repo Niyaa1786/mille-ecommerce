@@ -31,6 +31,13 @@ namespace Mille.Application.Features.Carts.UpdateCartItem
             if (variant == null)
                 throw new NotFoundException(nameof(ProductVariant), cartItem.ProductVariantId);
 
+            var product = variant.Product;
+            if (product == null || product.IsDeleted)
+                throw new NotFoundException("Product is no longer available.");
+
+            if (!product.IsPurchasable)
+                throw new AppValidationException(nameof(request.CartItemId), $"Product '{product.Name}' is currently not available for purchase.");
+
             if (!variant.HasEnoughStock(request.Quantity))
                 throw new AppValidationException(nameof(request.Quantity), $"Not enough stock. Available: {variant.Stock}");
 
