@@ -34,10 +34,10 @@ namespace Mille.Application.Features.Orders.CreateOrder
                 if (product == null || product.IsDeleted)
                     throw new NotFoundException("Product is no longer available.");
 
-                if (product.Status != ProductStatus.Active)
+                if (!product.IsPurchasable)
                     throw new AppValidationException(nameof(cartItem.ProductVariantId), $"Product '{product.Name}' is currently not available for purchase.");
 
-                if (variant.Stock < cartItem.Quantity)
+                if (!variant.HasEnoughStock(cartItem.Quantity))
                     throw new AppValidationException(nameof(cartItem.Quantity), $"Not enough stock for variant {variant.SKU}. Available: {variant.Stock}");
 
                 variant.DeductStock(cartItem.Quantity);

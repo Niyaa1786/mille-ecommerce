@@ -22,6 +22,8 @@ namespace Mille.Domain.Entities
         private readonly List<ProductImage> _images = new();
         public IReadOnlyCollection<ProductImage> Images => _images.AsReadOnly();
 
+        public bool IsPurchasable => !IsDeleted && Status == ProductStatus.Active;
+
         private Product() { }
 
         public Product(string name, int categoryId, string? description = null, ProductStatus status = ProductStatus.Active)

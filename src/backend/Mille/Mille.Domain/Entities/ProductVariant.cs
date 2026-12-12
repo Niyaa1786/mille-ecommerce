@@ -47,12 +47,14 @@ namespace Mille.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
+        public bool HasEnoughStock(int quantity) => quantity > 0 && Stock >= quantity;
+
         public void DeductStock(int quantity)
         {
             if (quantity <= 0)
                 throw new DomainException("Quantity to deduct must be greater than zero.");
 
-            if (Stock < quantity)
+            if (!HasEnoughStock(quantity))
                 throw new DomainException($"Not enough stock for variant {SKU}. Current: {Stock}, Required: {quantity}.");
 
             Stock -= quantity;

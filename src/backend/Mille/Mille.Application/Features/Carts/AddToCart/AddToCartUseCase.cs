@@ -29,10 +29,10 @@ namespace Mille.Application.Features.Carts.AddToCart
             if (product == null || product.IsDeleted)
                 throw new NotFoundException("Product is no longer available.");
 
-            if (product.Status != ProductStatus.Active)
+            if (!product.IsPurchasable)
                 throw new AppValidationException(nameof(request.ProductVariantId), $"Product '{product.Name}' is currently not available for purchase.");
 
-            if (variant.Stock < request.Quantity)
+            if (!variant.HasEnoughStock(request.Quantity))
                 throw new AppValidationException(nameof(request.Quantity), $"Not enough stock. Available: {variant.Stock}");
 
             var cart = await _unitOfWork.Carts.GetByUserIdWithDetailsAsync(request.UserId, ct);

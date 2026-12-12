@@ -31,7 +31,7 @@ namespace Mille.Application.Features.Carts.UpdateCartItem
             if (variant == null)
                 throw new NotFoundException(nameof(ProductVariant), cartItem.ProductVariantId);
 
-            if(variant.Stock < request.Quantity)
+            if (!variant.HasEnoughStock(request.Quantity))
                 throw new AppValidationException(nameof(request.Quantity), $"Not enough stock. Available: {variant.Stock}");
 
             cart.SetItemQuantity(request.CartItemId, request.Quantity);
