@@ -12,7 +12,7 @@ namespace Mille.Application.Features.Coupons.ValidateCoupon
             validator.ValidateAndThrow(request);
 
             var cart = await unitOfWork.Carts.GetByUserIdWithDetailsAsync(request.UserId, ct);
-            if (cart == null || cart.Items.Count == 0)
+            if (cart == null || cart.IsEmpty)
                 throw new AppValidationException(nameof(Cart), "Cart is empty.");
 
             var coupon = await unitOfWork.Coupons.GetByCodeAsync(request.Code, ct);

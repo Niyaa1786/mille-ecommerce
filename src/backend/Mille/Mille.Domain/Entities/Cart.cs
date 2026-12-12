@@ -14,6 +14,8 @@ namespace Mille.Domain.Entities
 
         public User User { get; private set; }
 
+        public bool IsEmpty => _items.Count == 0;
+
         private Cart() { }
 
         public Cart(Guid userId)

@@ -17,7 +17,7 @@ namespace Mille.Application.Features.Orders.CreateOrder
                 throw new NotFoundException("User not found.");
 
             var cart = await unitOfWork.Carts.GetByUserIdWithDetailsAsync(request.UserId, ct);
-            if (cart == null || cart.Items.Count == 0)
+            if (cart == null || cart.IsEmpty)
                 throw new AppValidationException(nameof(Cart), "Cart is empty.");
 
             var totalAmount = cart.TotalPrice;
