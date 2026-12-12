@@ -21,6 +21,14 @@ namespace Mille.Domain.Entities
 
         public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
 
+        public bool HasUsageLeft => !Quantity.HasValue || UsedCount < Quantity.Value;
+
+        public bool HasStarted(DateTime now) => !StartDate.HasValue || now >= StartDate.Value;
+
+        public bool HasExpired(DateTime now) => EndDate.HasValue && now > EndDate.Value;
+
+        public bool IsValidAt(DateTime now) => IsActive && HasStarted(now) && !HasExpired(now) && HasUsageLeft;
+
         private Coupon() { }
 
         public Coupon(
@@ -95,7 +103,7 @@ namespace Mille.Domain.Entities
 
         public void Use()
         {
-            if (Quantity.HasValue && UsedCount >= Quantity)
+            if (!HasUsageLeft)
                 throw new DomainException("Coupon has reached its usage limit.");
 
             UsedCount++;
@@ -114,13 +122,13 @@ namespace Mille.Domain.Entities
             if (!IsActive)
                 throw new DomainException("Coupon is not active.");
 
-            if (StartDate.HasValue && now < StartDate)
+            if (!HasStarted(now))
                 throw new DomainException("Coupon is not valid yet.");
 
-            if (EndDate.HasValue && now > EndDate)
+            if (HasExpired(now))
                 throw new DomainException("Coupon has expired.");
 
-            if (Quantity.HasValue && UsedCount >= Quantity)
+            if (!HasUsageLeft)
                 throw new DomainException("Coupon has reached its usage limit.");
 
             if (orderAmount <= 0)
