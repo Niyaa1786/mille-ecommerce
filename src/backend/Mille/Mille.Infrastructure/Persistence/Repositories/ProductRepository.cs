@@ -53,7 +53,7 @@ namespace Mille.Infrastructure.Persistence.Repositories
             if (!includeDeleted)
                 query = query.Where(p => !p.IsDeleted);
 
-            if(categoryId.HasValue)
+            if (categoryId.HasValue)
                 query = query.Where(p => p.CategoryId == categoryId);
 
             if (status.HasValue)
@@ -61,10 +61,11 @@ namespace Mille.Infrastructure.Persistence.Repositories
 
             if (!string.IsNullOrEmpty(keyword))
                 query = query.Where(
-                    p => p.Name.Contains(keyword) || 
+                    p => p.Name.Contains(keyword) ||
                     (p.Description != null && p.Description.Contains(keyword)));
 
             return await query
+                .OrderByDescending(p => p.CreatedAt)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync(ct);
