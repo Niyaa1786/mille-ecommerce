@@ -2,7 +2,6 @@ using FluentValidation;
 using Mille.Application.Common.Exceptions;
 using Mille.Application.Common.Interfaces;
 using Mille.Domain.Entities;
-using Mille.Domain.Enums;
 
 namespace Mille.Application.Features.Reviews.CreateReview
 {
@@ -13,10 +12,10 @@ namespace Mille.Application.Features.Reviews.CreateReview
             validator.ValidateAndThrow(request);
 
             var orderItem = await unitOfWork.Orders.GetOrderItemByIdAsync(request.OrderItemId, ct);
-            if (orderItem == null || orderItem.Order.UserId != request.UserId)
+            if (orderItem == null || !orderItem.Order.IsOwnedBy(request.UserId))
                 throw new NotFoundException("Order item not found.");
 
-            if (orderItem.Order.Status != OrderStatus.Completed)
+            if (!orderItem.Order.IsCompleted)
                 throw new AppValidationException(nameof(request.OrderItemId), "You can only review items from completed orders.");
 
             var isReviewed = await unitOfWork.Reviews.IsExistByOrderItemIdAsync(request.OrderItemId, ct);
