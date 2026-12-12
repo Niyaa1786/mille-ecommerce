@@ -1,14 +1,12 @@
 <template>
-  <div
-    class="group flex flex-col overflow-hidden rounded-lg border bg-card transition-colors hover:border-foreground/20"
-  >
+  <article class="group flex flex-col bg-card">
     <RouterLink :to="`/products/${product.id}`" class="contents">
-      <div class="relative aspect-square overflow-hidden bg-muted">
+      <div class="relative aspect-[4/5] overflow-hidden border border-border bg-muted">
         <img
           v-if="product.thumbnailUrl"
           :src="product.thumbnailUrl"
           :alt="product.name"
-          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           loading="lazy"
         />
         <div v-else class="flex h-full w-full items-center justify-center text-muted-foreground">
@@ -18,44 +16,47 @@
         <Badge
           v-if="product.status !== 'Active'"
           variant="secondary"
-          class="absolute left-2 top-2 bg-background/90"
+          class="absolute left-3 top-3 rounded-none bg-background/95"
         >
           {{ PRODUCT_STATUS_LABELS[product.status] }}
         </Badge>
+        <span
+          class="absolute bottom-3 right-3 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full bg-background text-foreground opacity-0 shadow-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
+        >
+          <ArrowUpRight class="h-4 w-4" />
+        </span>
       </div>
 
-      <div class="flex flex-1 flex-col gap-1 p-3">
-        <span class="text-xs text-muted-foreground">{{ product.categoryName }}</span>
-        <h3 class="line-clamp-2 text-sm font-medium leading-snug">{{ product.name }}</h3>
-        <div class="mt-auto pt-2 text-sm font-semibold">
-          {{
-            product.status === 'Contact' ? 'Contact us' : `From ${formatCurrency(product.minPrice)}`
-          }}
+      <div class="flex flex-1 flex-col pt-4">
+        <span class="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          {{ product.categoryName }}
+        </span>
+        <h3 class="mt-1.5 line-clamp-2 font-serif text-lg leading-tight">{{ product.name }}</h3>
+        <div class="mt-3 text-sm font-medium">
+          {{ product.status === 'Contact' ? 'Contact us' : `From ${formatCurrency(product.minPrice)}` }}
         </div>
       </div>
     </RouterLink>
 
-    <div class="flex gap-2 p-3 pt-0">
-      <Button as-child variant="outline" size="sm" class="flex-1">
-        <RouterLink :to="`/products/${product.id}`">View details</RouterLink>
-      </Button>
+    <div class="mt-4">
       <Button
         size="sm"
-        class="flex-1"
+        variant="outline"
+        class="h-9 w-full rounded-none"
         :disabled="isAdding || isFetchingVariant || product.status !== 'Active'"
         @click.stop.prevent="handleAddToCart"
       >
-        <ShoppingCart class="h-4 w-4" />
+        <ShoppingCart class="mr-2 h-4 w-4" />
         {{ isAdding || isFetchingVariant ? 'Adding...' : 'Add to cart' }}
       </Button>
     </div>
-  </div>
+  </article>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ImageOff, ShoppingCart } from 'lucide-vue-next'
+import { ArrowUpRight, ImageOff, ShoppingCart } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
 import { Badge } from '@/components/ui/badge'
