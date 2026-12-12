@@ -46,9 +46,9 @@
         <div class="flex w-full items-center gap-2 lg:w-[320px]">
           <div class="relative flex-1">
             <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input v-model="keyword" placeholder="Tìm sản phẩm..." class="h-10 pl-9" @keyup.enter="onSearch" />
+            <Input v-model="keyword" placeholder="Search products..." class="h-10 pl-9" @keyup.enter="onSearch" />
           </div>
-          <Button variant="outline" class="h-10 shrink-0" @click="onSearch"> Tìm </Button>
+          <Button variant="outline" class="h-10 shrink-0" @click="onSearch"> Search </Button>
         </div>
       </div>
 
@@ -181,10 +181,21 @@ watch(
   },
 )
 
+watch(
+  () => route.query.keyword,
+  async (value) => {
+    keyword.value = typeof value === 'string' ? value : undefined
+    page.value = 1
+    await loadProducts()
+  },
+)
+
 onMounted(async () => {
   await fetchCategories({ page: 1, pageSize: 100, includeDeleted: false })
   const categoryParam = route.query.categoryId
   categoryId.value = typeof categoryParam === 'string' && categoryParam ? Number(categoryParam) : undefined
+  const keywordParam = route.query.keyword
+  keyword.value = typeof keywordParam === 'string' ? keywordParam : undefined
   await loadProducts()
 })
 </script>

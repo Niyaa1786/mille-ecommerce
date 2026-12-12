@@ -102,7 +102,7 @@
           <div class="lg:col-span-4">
             <RouterLink to="/" class="font-serif text-3xl font-medium tracking-tight"> Mille Store </RouterLink>
             <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Một bộ sưu tập nhỏ những món đồ giản dị, dễ phối và luôn có trong tủ đồ của bạn.
+              A small collection of simple, versatile pieces that belong in your everyday wardrobe.
             </p>
             <div class="mt-6 flex items-center gap-2">
               <a
@@ -127,39 +127,39 @@
           </div>
 
           <div class="lg:col-span-2">
-            <h2 class="text-sm font-semibold">Khám phá</h2>
+            <h2 class="text-sm font-semibold">Explore</h2>
             <nav class="mt-4 flex flex-col gap-3 text-sm text-muted-foreground">
-              <RouterLink to="/" class="transition-colors hover:text-foreground">Trang chủ</RouterLink>
-              <RouterLink to="/products" class="transition-colors hover:text-foreground"> Sản phẩm </RouterLink>
-              <RouterLink to="/products" class="transition-colors hover:text-foreground"> Danh mục </RouterLink>
+              <RouterLink to="/" class="transition-colors hover:text-foreground">Home</RouterLink>
+              <RouterLink to="/products" class="transition-colors hover:text-foreground"> Products </RouterLink>
+              <RouterLink to="/products" class="transition-colors hover:text-foreground"> Categories </RouterLink>
             </nav>
           </div>
 
           <div class="lg:col-span-2">
-            <h2 class="text-sm font-semibold">Tài khoản</h2>
+            <h2 class="text-sm font-semibold">Account</h2>
             <nav class="mt-4 flex flex-col gap-3 text-sm text-muted-foreground">
               <RouterLink
                 v-if="authStore.isAuthenticated"
                 to="/profile"
                 class="transition-colors hover:text-foreground"
               >
-                Tài khoản
+                Account
               </RouterLink>
-              <RouterLink v-else to="/login" class="transition-colors hover:text-foreground"> Đăng nhập </RouterLink>
-              <RouterLink to="/cart" class="transition-colors hover:text-foreground"> Giỏ hàng </RouterLink>
+              <RouterLink v-else to="/login" class="transition-colors hover:text-foreground"> Sign in </RouterLink>
+              <RouterLink to="/cart" class="transition-colors hover:text-foreground"> Cart </RouterLink>
               <RouterLink v-if="authStore.isAuthenticated" to="/orders" class="transition-colors hover:text-foreground">
-                Đơn hàng
+                Orders
               </RouterLink>
             </nav>
           </div>
 
           <div class="sm:col-span-2 lg:col-span-4">
-            <h2 class="font-serif text-xl font-medium">Tin mới từ Mille</h2>
-            <p class="mt-3 text-sm text-muted-foreground">Nhận thông tin về bộ sưu tập mới và ưu đãi dành riêng.</p>
+            <h2 class="font-serif text-xl font-medium">News from Mille</h2>
+            <p class="mt-3 text-sm text-muted-foreground">Get updates on new collections and exclusive offers.</p>
             <form class="mt-5 flex max-w-md" @submit.prevent>
               <label for="footer-email" class="sr-only">Email</label>
-              <Input id="footer-email" type="email" placeholder="Email của bạn" class="rounded-r-none border-r-0" />
-              <Button type="submit" size="icon" class="shrink-0 rounded-l-none" aria-label="Đăng ký">
+              <Input id="footer-email" type="email" placeholder="Your email" class="rounded-r-none border-r-0" />
+              <Button type="submit" size="icon" class="shrink-0 rounded-l-none" aria-label="Subscribe">
                 <ArrowRight class="h-4 w-4" />
               </Button>
             </form>
