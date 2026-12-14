@@ -36,7 +36,10 @@
 
       <div class="container mx-auto grid grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-12 lg:items-start">
         <!-- Gallery -->
-        <div class="grid gap-3 sm:grid-cols-[5rem_1fr] lg:col-span-7">
+        <div
+          class="grid gap-3 lg:col-span-7"
+          :class="product.images.length > 1 ? 'sm:grid-cols-[5rem_1fr]' : 'sm:grid-cols-1'"
+        >
           <div
             v-if="product.images.length > 1"
             class="order-2 flex gap-2 overflow-x-auto sm:order-1 sm:flex-col sm:overflow-visible"
@@ -272,8 +275,14 @@ const canAddToCart = computed(() => !!selectedVariant.value && selectedVariant.v
 function initSelection() {
   if (!product.value) return
 
-  activeImage.value =
-    product.value.images.find((img) => img.isThumbnail)?.imageUrl ?? product.value.images[0]?.imageUrl ?? null
+  const images = product.value.images ?? []
+
+  if (images.length === 0) {
+    activeImage.value = null
+  } else {
+    const thumbnailUrl = images.find((image) => image.isThumbnail)?.imageUrl
+    activeImage.value = thumbnailUrl || images[0]?.imageUrl || null
+  }
 
   selectedSize.value = product.value.variants[0]?.size ?? null
   selectedColor.value = product.value.variants[0]?.color ?? null
