@@ -91,7 +91,7 @@
       <!-- Pagination -->
       <div v-if="pagination.totalPages > 1" class="mt-12 flex items-center justify-center gap-2">
         <Button variant="outline" size="sm" class="rounded-none" :disabled="page <= 1" @click="goToPage(page - 1)">
-          Trước
+          Previous
         </Button>
         <span class="text-sm text-muted-foreground"> {{ pagination.page }} / {{ pagination.totalPages }} </span>
         <Button
@@ -101,7 +101,7 @@
           :disabled="page >= pagination.totalPages"
           @click="goToPage(page + 1)"
         >
-          Sau
+          Next
         </Button>
       </div>
     </div>
