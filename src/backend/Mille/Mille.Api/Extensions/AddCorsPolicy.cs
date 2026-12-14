@@ -13,6 +13,10 @@ public static class CorsExtensions
                 policy.WithOrigins("http://localhost:5173")
                     .AllowAnyHeader()
                     .AllowAnyMethod();
+
+                policy.WithOrigins("https://mille-ecommerce-fumo.vercel.app")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
             });
         });
 
